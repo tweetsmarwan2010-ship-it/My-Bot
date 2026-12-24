@@ -48,7 +48,7 @@ if __name__ == '__main__':
         await site.start()
 
         # Run forever
-        await asyncio.Event().wait
+        await asyncio.Event().wait() 
  
 
     web_thread = Thread(daemon=True, target=lambda: asyncio.run(start_web()))
