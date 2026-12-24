@@ -50,8 +50,8 @@ if __name__ == '__main__':
         # Run forever
         await asyncio.Event().wait()
 
-    loop = asyncio.get_event_loop()
-    loop.create_task(run_bot())
+    loop = asyncio.new_event_loop() 
+    loop.asyncio.set_event_loop(loop) 
 
     web_thread = Thread(daemon=True, target=lambda: asyncio.run(start_web()))
     web_thread.start()
