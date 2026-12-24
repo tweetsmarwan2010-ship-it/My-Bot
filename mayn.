@@ -1,0 +1,14 @@
+import os
+from telegram import Update
+from telegram.ext import ApplicationBuilder, ContextTypes, CommandHandler
+
+async def start(update: Update, context:
+    await update.message.reply_text('أهلاً! البوت راه خدام.')
+
+if __name__ == '__main__':
+    application = ApplicationBuilder().token('YOUR_TOKEN_HERE').build()
+    
+    start_handler = CommandHandler('start', start)
+    application.add_handler(start_handler)
+    
+    application.run_polling()
