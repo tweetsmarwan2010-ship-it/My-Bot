@@ -48,13 +48,12 @@ if __name__ == '__main__':
         await site.start()
 
         # Run forever
-        await asyncio.Event().wait()
-
-    loop = asyncio.new_event_loop() 
-    loop.asyncio.set_event_loop(loop) 
+        await asyncio.Event().wait
+ 
 
     web_thread = Thread(daemon=True, target=lambda: asyncio.run(start_web()))
     web_thread.start()
 
     # Keep main thread alive
     application.run_polling()
+asyncio.run(start_web()) 
