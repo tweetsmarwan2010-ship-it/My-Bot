@@ -1,59 +1,31 @@
-import logging
 import os
-from aiohttp import web
 from telegram import Update
-from telegram.ext import ApplicationBuilder, ContextTypes, CommandHandler
+from telegram.ext import ContextTypes
+from google import genai
 
-logging.basicConfig(
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    level=logging.INFO
-)
+# تهيئة عميل gemini
+# تأكد أن مفتاح API مضبوط في Render
+client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    if not update.message or not update.message.text:
+        return
 
-    await update.message.reply_text(
-        'مرحباً! أنا بوت تليجرام يعمل.'
-    )
+    user_text = update.message.text.strip()
 
-async def handle_request(request):
-    return web.Response(text='I am alive!')
+    await update.message.chat.send_action("typing")
 
-if __name__ == '__main__':
-    application = ApplicationBuilder().token('9101811532:AAEZn7OVadri3g5TJgD4iRHUw0sOrzNPAXI').build()
+    try:
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=user_text,
+        )
+        answer = response.text
+    except Exception as e:
+        answer = "صار خلل، جرب بعد قليل."
 
-    start_handler = CommandHandler('start', start)
-    application.add_handler(start_handler)
+    # إذا كانت الإجابة طويلة، قسمها لرسائل
+    for i in range(0, len(answer), 3800):
 
-    runner = web.AppRunner(web.Application())
+        await update.message.reply_text(answer[i:i+3800])
 
-    # Start Telegram bot in the background
-    async def run_bot():
-
-        await application.initialize()
-        await application.startup()
-        await application.run_polling()
-
-    # Setup and web server
-    import asyncio
-    from threading import Thread
-
-    async def start_web():
-
-        app = web.Application()
-        app.add_routes([web.get('/', handle_request)])
-
-        runner = web.AppRunner(app)
-        await runner.setup()
-        site = web.TCPSite(runner, '0.0.0.0', int(os.environ.get('PORT', 8080)))
-        await site.start()
-
-        # Run forever
-        await asyncio.Event().wait() 
- 
-
-    web_thread = Thread(daemon=True, target=lambda: asyncio.run(start_web()))
-    web_thread.start()
-
-    # Keep main thread alive
-    application.run_polling()
-asyncio.run(start_web()) 
